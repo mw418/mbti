@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="application-version" content="10.1">
 <meta name="description" content="心屿免费 16 型人格自测。可选 48、100 或 160 道题，查看四组偏好、20 个分项和个人报告。无需登录，答卷不上传。">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23175c58'/%3E%3Ccircle cx='25' cy='13' r='5' fill='%23ffb168'/%3E%3Cpath d='M5 25Q10 23 16 12L24 23 32 19 36 24Q22 21 18 26Q10 29 5 25' fill='%23fff9e9'/%3E%3C/svg%3E">
@@ -90,6 +91,12 @@ dialog:not([open]){display:none}
 dialog.compat[open]{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:550px;max-height:85vh;margin:0;z-index:1001}
 body.modal-open{overflow:hidden}
 body.modal-open:before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;background:#092f37aa;z-index:1000}
+.report .caution{margin:0 0 14px;line-height:1.75}.report .caution strong{white-space:nowrap}
+@media(max-width:500px){.report .sheet .between:has(button[data-act="type"]){flex-wrap:wrap;gap:2px 10px;margin-top:10px}}
+@media print{.report .caution{display:block!important}}
+.report .pending h1{overflow-wrap:anywhere;font-size:clamp(24px,5vw,48px)}
+.report .pending h2{line-height:1.45}
+@media(max-width:480px){.report .pending h1{font-size:clamp(21px,6.1vw,27px)}}
 @media print{.ephemeral{display:none}}</style></head>
 <body><div class="wrap"><header><button class="logo" data-act="home" aria-label="心屿首页"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#175c58"/><circle cx="25" cy="13" r="5" fill="#ffb168"/><path d="M5 25Q10 23 16 12L24 23 32 19 36 24Q22 21 18 26Q10 29 5 25M10 30Q14 32 21 28T32 27Q20 34 10 30" fill="#fff9e9"/></svg>心屿</button><nav><button data-act="atlas" id="atlas"></button><button data-act="info" id="info"></button></nav></header><div id="warning"></div><main id="app"><section class="openfile">
 <div class="instructions"><div class="label">心屿 · 免费自测</div>
@@ -1337,7 +1344,7 @@ function popup(title,content){
 }
 function info(){
  popup('测试说明',`<h3>怎么选更贴近自己？</h3><p>回想近半年多数时候的自然反应。若工作要求和私人偏好不同，按有选择余地时的做法回答。选中后自动前进，数字键 1–5 也可作答，方向键可翻题。</p>
- <h3>怎么看结果？</h3><p>四组偏好各有两个方向，百分比表示这次回答的倾向。同分、信息不足或方向不稳定时，相应字母显示为 X。「初步倾向」表示分数偏向一侧，但证据还不够，这一维仍显示为 X。「方向待定」表示回答接近、信息有限或不同题目之间存在分歧。你可以结合具体情境来理解自己的选择。</p>
+ <h3>怎么看结果？</h3><p>四组偏好各有两个方向，百分比表示这次回答的倾向。四组偏好各取分数较高的一侧，组成最接近本次回答的类型。分差小或不同题组之间有分歧时，会标出需要留意的字母。同分时并列展示，回答不足时只解读有信息的部分。若整体分差与随机调换回答时的结果接近，报告会标为「仅按分数匹配」。你可以结合具体情境来理解自己的选择。</p>
  <h3>免费和隐私</h3><p>无需注册，答卷和结果不会上传。浏览器允许时，未完成的进度只在当前标签页暂存，答完即清除暂存。报告仅在本页显示，刷新前请按需自行保存。本站由 GitHub Pages 托管，GitHub 会为安全目的记录访问 IP。</p>
  <h3>适用范围</h3><p>本工具借鉴 MBTI 四组偏好，题目、20 个分项、算法和解读均为独立编写。未经信效度检验，与官方 MBTI® 测评无隶属关系。仅供自我观察，不用于诊断、招聘或替人下结论。</p><button class="primary" data-act="close">知道了</button>`)
 }
@@ -1352,9 +1359,9 @@ function family(t){return families[t[1]==='N'?(t[2]==='T'?0:1):(t[3]==='J'?2:3)]
 function colors(f){return '--accent:'+f[1]+';--wash:'+f[2]+';--glow:'+f[3]}
 const credit='<small class="credit">角色插画来自 <a href="https://www.16personalities.com/ch/类型描述" target="_blank" rel="noopener noreferrer">16Personalities</a> · © NERIS Analytics Limited</small>';
 function portrait(t){return `<img class="portrait" src="${pictures[t]}" alt="${t} ${profiles[t][0]}">`}
-function character(t,head=false){
+function character(t,head=false,soft=false,lowSignal=false){
  const f=family(t),v=profiles[t];
- return `<div class="character" style="${colors(f)}"><div><div class="label">${head?state.n+' 题 · ':''}${f[0]}</div>${head?`<h1>${t}</h1>`:`<div class="code">${t}</div>`}<h2>${v[0]}</h2><div class="small">${v[1]}</div></div><div class="fig">${portrait(t)}</div></div>`
+ return `<div class="character" style="${colors(f)}"><div><div class="label">${head?state.n+' 题 · ':''}${lowSignal?'仅按分数匹配':soft?'本次最接近':f[0]}</div>${head?`<h1>${t}</h1>`:`<div class="code">${t}</div>`}<h2>${v[0]}</h2><div class="small">${v[1]}</div></div><div class="fig">${portrait(t)}</div></div>`
 }
 function atlas(){
  popup('16 型人格图鉴',`<div class="collection">${families.map(f=>`<section class="family" style="${colors(f)}"><h3>${f[0]}</h3>${Object.keys(profiles).filter(t=>family(t)===f).map(t=>`<button data-act="type" data-val="${t}">${portrait(t)}<span><b>${t}</b><small>${profiles[t][0]}</small></span></button>`).join('')}</section>`).join('')}</div>${credit}`)
@@ -1363,7 +1370,7 @@ function typeInfo(t){
  const v=profiles[t];
  popup('人格图鉴',`${character(t)}<p>${v[2]}</p>${['工作与协作','亲密关系','压力与调整'].map((x,i)=>`<h3>${x}</h3><p>${v[i+3]}</p>`).join('')}<button class="ghost" data-act="atlas">${icon('back')} 返回图鉴</button>${credit}`)
 }
-function modesMenu(){popup('选择测试长度',`<small>三个版本共用题库，所有报告都免费。快速版适合初步了解，较容易出现待定维度。详细版每个分项有 8 道题。</small>${[160,100,48].map(n=>`<button class="mode ${state.n===n?'on':''}" data-act="choose" data-val="${n}"><span><b>${modes[n][0]} · ${n} 题</b><small>约 ${modes[n][1]} 分钟 · 每个维度 ${n/4} 题</small></span>${state.n===n?icon('check'):icon('arrow')}</button>`).join('')}`)}
+function modesMenu(){popup('选择测试长度',`<small>三个版本共用题库，所有报告都免费。快速版适合初步了解，单题对分数的影响较大。详细版每个分项有 8 道题。</small>${[160,100,48].map(n=>`<button class="mode ${state.n===n?'on':''}" data-act="choose" data-val="${n}"><span><b>${modes[n][0]} · ${n} 题</b><small>约 ${modes[n][1]} 分钟 · 每个维度 ${n/4} 题</small></span>${state.n===n?icon('check'):icon('arrow')}</button>`).join('')}`)}
 function change(n){
  if(n===state.n){modal.close();return}
  if(!answered())return resize(n);
@@ -1443,7 +1450,7 @@ function calculate(items,answers){
   finish(o,48);
   o.unstable=!o.tie&&o.ids.some(i=>weight[i]>=Math.abs(o.units)&&o.direction*items[i].sign*(2-answers[i])>-2);
  });
- const candidatesForDim=[];
+
  dims.forEach((o,d)=>{
   if(o.count!==items.length/4)throw Error('维度题数异常');
   finish(o,240);
@@ -1453,13 +1460,8 @@ function calculate(items,answers){
   o.pivots=o.tie?[]:o.ids.filter(i=>swing(i)>=Math.abs(o.units));
   o.drivers=o.tie?[]:mapList(group,(p,j)=>o.direction*p.units>=Math.abs(o.units)?[5*d+j]:[]);
   o.reason=o.uniform?'一致作答':o.sparse?'信息不足':o.tie?'两侧持平':o.pivots.length?'单题敏感':o.drivers.length?'分项敏感':'';
-  o.letter=o.reason?'X':axes[d][1][o.side];
-  candidatesForDim.push(o.letter==='X'?[...axes[d][1]]:[o.letter]);
  });
- const code=dims.map(o=>o.letter).join('');
- const usable=!dims.some(o=>o.uniform||o.sparse);
- const candidates=usable?candidatesForDim.reduce((acc,letters)=>mapList(acc,prefix=>letters.map(c=>prefix+c)),['']):[];
- return {dims,parts,code,candidates,usable};
+ return {dims,parts,usable:!dims.some(o=>o.uniform||o.sparse)};
 }
 // Exact distribution of five draws from the five facet scores with replacement.
 // Collapse the 3125 ordered outcomes to 126 count vectors, preserving multiplicity.
@@ -1545,7 +1547,7 @@ function separation(o,answers){
  const n=o.count,k=o.positive;
  const total=o.ids.reduce((s,i)=>s+answers[i],0);
  const contrast=k*total-n*(2*k-o.yes);
- if(!contrast||Math.sign(contrast)!==o.direction)return {hit:1,all:1,pass:false};
+
  const hist=Array.from({length:k+1},(_,j)=>new Float64Array(4*j+1));
  hist[0][0]=1;
  let seen=0;
@@ -1561,7 +1563,8 @@ function separation(o,answers){
   all+=hist[k][t];
   if(Math.abs(k*total-n*t)>=Math.abs(contrast))hit+=hist[k][t]
  }
- return {hit,all,pass:hit*20<=all}
+ return {hit,all,pass:Math.sign(contrast)===o.direction&&hit*20<=all,
+  total,k,n,counts:hist[k],observed:Math.abs(contrast)}
 }
 // A scale offset can make the two keyed means point in opposite directions.
 // Keep the strict rule except on longer forms when a respondent uses only
@@ -1603,27 +1606,50 @@ function coherentShift(parts,items,answers,dir){
   return maxUp<minDown
  })
 }
+// Compare the sum of absolute mean gaps to all within-axis random
+// allocations, preserving the answer counts of each axis. The four
+// group sizes match up to polarity. A caution screen, not an accuracy rate.
+function overallSignal(tests){
+ const threshold=tests.reduce((v,t)=>v+t.observed,0);
+ if(!threshold)return false;
+ let dist=new Map([[0,1]]);
+ for(const {total,k,n,counts,all} of tests){
+  const gaps=new Map(),next=new Map();
+  counts.forEach((count,j)=>{
+   if(!count)return;
+   const gap=Math.abs(k*total-n*j);
+   gaps.set(gap,(gaps.get(gap)||0)+count/all)
+  });
+  for(const [a,u] of dist)for(const [b,v] of gaps){
+   const at=Math.min(threshold,a+b);
+   next.set(at,(next.get(at)||0)+u*v)
+  }
+  dist=next
+ }
+ return (dist.get(threshold)||0)<=.01
+}
 function score(){
  const r=assess(qs,state.answers);
+ const tests=r.dims.map(o=>separation(o,state.answers));
+ r.signal=r.usable&&overallSignal(tests);
  let candidates=[''];
  r.dims.forEach((o,d)=>{
   const x=crossCheck(qs,state.answers,d);
   if(!r.pattern.flag&&!o.uniform&&!o.sparse&&!o.tie){
    if(x.keyConflict&&!coherentShift(r.parts.slice(d*5,d*5+5),qs,state.answers,o.direction))o.reason='正反向题分歧';
    else if(x.halfConflict)o.reason='两组题分歧';
-   if(!o.reason&&!separation(o,state.answers).pass)o.reason='方向区分不足';
+   if(!o.reason&&!tests[d].pass)o.reason='方向区分不足';
   }
-  o.letter=o.reason?'X':axes[d][1][o.side];
-  candidates=mapList(candidates,prefix=>(o.reason?[...axes[d][1]]:[o.letter]).map(l=>prefix+l))
+  // Separate the observed direction from how easily it may change.
+  // Keep X internal, only for a genuine tie or an uninformative response.
+  const missing=r.pattern.flag||o.uniform||o.sparse||o.tie;
+  o.caution=missing?'':o.reason||(o.edge<10?'分差小':'');
+  if(!missing)o.reason='';
+  o.letter=missing?'X':axes[d][1][o.side];
+  candidates=mapList(candidates,prefix=>(missing?[...axes[d][1]]:[o.letter]).map(l=>prefix+l))
  });
  r.code=r.dims.map(o=>o.letter).join('');
- r.candidates=r.usable?candidates:[];
- // A reference portrait requires a lead on all four axes under the sensitivity
- // rules, and at least two axes clearing the random-allocation comparison.
- r.referenceType=r.usable&&r.code.includes('X')&&r.dims.filter(o=>!o.reason).length>=2&&
-   r.dims.every(o=>!o.reason||o.reason==='方向区分不足')?
-   r.dims.map((o,d)=>axes[d][1][o.side]).join(''):'';
- if(r.referenceType)r.candidates=[r.referenceType,...r.candidates.filter(t=>t!==r.referenceType)];
+ r.candidates=r.usable&&r.code!=='XXXX'?candidates:[];
  return r
 }
 const complement=o=>Math.round((100-o.p)*10)/10;
@@ -1635,13 +1661,14 @@ function scale(o,a,b,thin=false){
 function dimensionText(d,o,parts){
  const a=axes[d];
  if(o.uniform)return '这组题全部选择了同一选项，无法从中区分两侧偏好。';
- if(o.sparse)return '按正反向题平衡计分后，中间选项的权重超过一半，暂不判定这个维度。中间选项也是有效回答，无需为了得到字母而改选。';
+ if(o.sparse)return '中间选项的计分权重超过一半，这个维度暂时无法区分。中间选项也是有效回答，无需为了得到字母而改选。';
  if(o.tie)return '两侧得分相同，暂不偏向任何一边。';
- if(o.reason==='方向区分不足')return '这次得分偏向「'+a[2+o.side]+'」。但把同一组题的答案随机调换，也可能出现这样大的分差，因此这个维度仍记为 X。';
- if(o.reason==='正反向题分歧'||o.reason==='两组题分歧')return '两组题指向不同的偏好。可以看看下方的具体分项，想想自己在什么情况下会改变选择。';
- if(o.reason==='分项方向不稳')return '不同分项的倾向有差异，很难用单个字母概括。';
- if(o.pivots.length)return '仅将第 '+(o.pivots[0]+1)+' 题换到相反方向的极端选项，就可能打平或改变倾向。这个维度暂不定字母。';
- if(o.drivers.length)return '不计「'+facets[o.drivers[0]][0]+'」这一项，其余分项就会打平或转向另一侧。建议分开看具体场景。';
+ const lead='这次更靠近「'+a[2+o.side]+'」。';
+ if(o.caution==='正反向题分歧'||o.caution==='两组题分歧')return lead+'两组题指向相反，换一组问题时可能会偏向「'+a[3-o.side]+'」。这个字母只作参考。';
+ if(o.caution==='分项方向不稳')return lead+'各个分项的偏好不同，换一组情境时，方向可能改变。';
+ if(o.pivots.length)return lead+'只改动第 '+(o.pivots[0]+1)+' 题，就可能打平或转向另一侧。';
+ if(o.drivers.length)return lead+'不计「'+facets[o.drivers[0]][0]+'」这一项，其余分项就会打平或转向另一侧。';
+ if(o.caution==='方向区分不足')return lead+'两组回答的差别也可能来自偶然波动，这个字母只代表本次分数。';
  const group=parts.slice(d*5,d*5+5).map((x,i)=>({...x,f:facets[d*5+i]})).filter(x=>!x.sparse&&!x.uniform&&!x.unstable).sort((x,y)=>y.units-x.units);
  let line=o.edge<10?'两侧较接近，这次稍偏向'+a[2+o.side]+'。':'总体上你倾向于'+a[5+o.side]+'。';
  const first=group[0],last=group[group.length-1];
@@ -1654,14 +1681,15 @@ function facetCard(f,o,pending){
  ${scale(o,z[1],z[2],true)}<p>${note}</p><p class="tip"><b>可以试试</b>　${z[5]}</p>
  </article>`
 }
-function reading(t,tied){
+function reading(t,tied,soft=false){
  const v=profiles[t];
- return `<div class="eyebrow">${tied?'参考画像 · 仍有维度待定':'类型解读'}</div>${tied?character(t):`<h2>${t} · ${v[0]}</h2>`}<div class="copy">${v[2]}</div>
+ return `<div class="eyebrow">${tied?'并列类型 · 对照解读':soft?'参考画像 · 结合分项阅读':'类型解读'}</div>${tied?character(t):`<h2>${t} · ${v[0]}</h2>`}<div class="copy">${v[2]}</div>
  <div class="profile">${['工作与协作','亲密关系','压力与调整','沟通习惯'].map((name,i)=>`<article><h3>${name}</h3><p>${i<3?v[i+3]:({ET:'你的思路可能在讨论中越来越清楚。把试探性的想法标明为草稿，给别人时间思考，再一起决定。',EF:'你容易从交流中捕捉到别人的反应。听完后也留一句说明你自己的感受，避免只有对方的需要被看见。',IT:'你可能先在心里梳理依据，开口时直接给出判断。试着补上一句你是如何推到这里的。',IF:'你可能需要时间体会一段话的分量。还没想好如何表达时，可以先告诉对方你想过一会儿再仔细回应。'})[t[0]+t[2]]}</p></article>`).join('')}</div>`
 }
 function overview(o,d,parts){
- const a=axes[d],status=o.reason==='方向区分不足'?'初步倾向 · '+a[2+o.side]:o.reason?'方向待定':o.edge<10?'偏好接近':'偏向'+a[2+o.side];
- return `<div class="axisResult"><div class="between"><b>${a[0]}</b><span class="tag ${o.reason||o.edge<10?'mid':''}">${status}</span></div>
+ const a=axes[d],status=o.uniform||o.sparse?'信息不足':o.tie?'两侧持平':
+  o.caution?(o.edge<10?'略偏 ':'倾向 ')+o.letter+' · 仅供参考':'偏向'+a[2+o.side];
+ return `<div class="axisResult"><div class="between"><b>${a[0]}</b><span class="tag ${o.reason||o.caution?'mid':''}">${status}</span></div>
  ${scale(o,a[1][0]+' '+a[2],a[3]+' '+a[1][1])}
  <div class="small">${dimensionText(d,o,parts)}</div></div>`
 }
@@ -1669,29 +1697,34 @@ function report(){
  if(!full())return quiz(state.answers.indexOf(null));
  if(!checkRecord())return;
  const result=score(),{dims,parts,candidates,code,usable,pattern}=result,uncertain=code.includes('X');
- if(!candidates.includes(currentType))currentType=uncertain?result.referenceType:code;
+ if(!candidates.includes(currentType))currentType=uncertain?'':code;
  
- const ordered=parts.map((o,i)=>({...o,i})).filter(o=>!o.sparse&&!o.uniform&&!o.tie&&!o.unstable&&dims[Math.floor(o.i/5)].letter!=='X').sort((a,b)=>b.edge-a.edge);
+ const ordered=parts.map((o,i)=>({...o,i})).filter(o=>!o.sparse&&!o.uniform&&!o.tie&&!o.unstable&&!dims[Math.floor(o.i/5)].caution&&dims[Math.floor(o.i/5)].letter!=='X').sort((a,b)=>b.edge-a.edge);
  const top=ordered[0],low=ordered[ordered.length-1];
- const near=mapList(dims,(o,i)=>o.edge<10&&!o.reason?[i]:[]);
+ const near=mapList(dims,(o,i)=>o.caution?[i]:[]);
+ const lowSignal=!uncertain&&!result.signal;
+ const soft=near.length>0||lowSignal;
+ const attention=near.map(d=>dims[d].letter).join('、');
+ const summary=lowSignal?'四组分差合起来也可能由偶然波动产生。'+code+' 只是按本次分数选出的组合，不能据此认定你的类型。':near.length===4?'四组方向都不稳定。下方画像只按本次分数匹配，建议重点看分项。':attention+' 的方向可能随情境变化。可以在下方对照另一侧的类型。';
  const undecided=mapList(dims,(o,i)=>o.reason?[axes[i][0]]:[]);
  const allOpen=undecided.length===4;
  page('report',`<div class="report">
- ${uncertain?`<section class="cover pending">${art()}<div class="label">${state.n} 题 · 个人报告</div><h1>${allOpen?'暂不定型':code}</h1><h2>${pattern.flag?'检测到重复作答规律':allOpen?'四组偏好尚未确定':'有 '+undecided.length+' 个维度待确认'}</h2><div class="small">${pattern.flag?'建议按平时的自然反应重新作答':allOpen?'可以先看各项回答和具体场景':'X 表示暂未判定的维度'}</div></section>`:character(code,true)}
+ ${uncertain?`<section class="cover pending">${art()}<div class="label">${state.n} 题 · 个人报告</div><h1>${pattern.flag||allOpen?'暂不定型':!usable?'分项报告':candidates.length===2?candidates.join(' / '):candidates.length+' 种并列类型'}</h1><h2>${pattern.flag?'检测到重复作答规律':!usable?'部分回答不足以区分偏好':allOpen?'四组偏好都持平':undecided.join('、')+'得分持平'}</h2><div class="small">${pattern.flag?'建议按平时的自然反应重新作答':!usable||allOpen?'请先看各组得分和具体场景':'下方可查看并列类型'}</div></section>`:character(code,true,soft,lowSignal)}
+ ${soft&&!uncertain?`<div class="notice caution"><strong>${lowSignal?'整体倾向不明显':'参考类型'}</strong>　${summary}</div>`:''}
  <div class="small ephemeral" style="margin-bottom:12px">报告仅在本页显示，刷新后将清空。${pattern.flag?'':'如需留存，请截图或保存报告。'}</div><div class="tools">${pattern.flag?'':'<button class="primary" data-act="print">'+icon('print')+' 打印 / 存为 PDF</button><button class="ghost" data-act="download">下载离线报告</button>'}<button class="ghost" data-act="home">返回首页</button></div>
  ${pattern.flag?`<section class="sheet"><h2>暂时无法判断偏好</h2><p class="copy">这次的选择有明显的重复规律。你可以稍后换个题序再试一次，按真实感受选择即可。</p></section>`:`
  ${!usable?'<div class="notice">有的维度全部选择相同，或中间选项的计分权重超过一半。本次不推荐完整类型。如果这符合你的真实感受，保留原选择即可。</div>':''}
  <section class="sheet"><h2>你的四组偏好</h2><small>百分比描述本次回答的方向和幅度，不能当作准确率或人群排名。</small>
  ${dims.map((o,d)=>overview(o,d,parts)).join('')}
- ${state.n<160?`<p class="copy">本次每个分项只有 ${state.n===48?'2–3':'5'} 题，单题影响较大。${uncertain?'如果想进一步了解待定的维度，可以在首页切换到详细版。已答的 '+state.n+' 题会保留，还需完成 '+(160-state.n)+' 题。':''}</p>`:''}
+ ${state.n<160?`<p class="copy">本次每个分项只有 ${state.n===48?'2–3':'5'} 题，单题影响较大。${uncertain||soft?'如果想进一步了解这些偏好，可以在首页切换到详细版。已答的 '+state.n+' 题会保留，还需完成 '+(160-state.n)+' 题。':''}</p>`:''}
  </section>
- ${uncertain&&usable&&!allOpen?`<div class="sheet"><h2>可对照的 ${candidates.length} 种类型</h2><div class="copy">${undecided.join('、')}尚未确定。${result.referenceType?'按各项得分较高的一侧，先展示 '+result.referenceType+' 作为参考。':''}点选类型可以查看解读，分数保持不变。</div>
+ ${uncertain&&usable&&!allOpen?`<div class="sheet"><h2>可对照的 ${candidates.length} 种类型</h2><div class="copy">${undecided.join('、')}两侧得分相同。点选类型可以查看解读，分数保持不变。</div>
  <div class="tools ties">${candidates.map(t=>`<button data-act="compare" data-val="${t}" class="${currentType===t?'on':''}">${portrait(t)}${t} ${profiles[t][0]}</button>`).join('')}</div>
  <div class="snapshots">${candidates.map(t=>`<div data-portrait="${t}">${portrait(t)}<span><b>${t} · ${profiles[t][0]}</b><br>${profiles[t][2]}</span></div>`).join('')}</div></div>`:''}
- <section class="sheet" id="reading" ${currentType?'':'hidden'}>${currentType?reading(currentType,uncertain):''}</section>
- ${near.length?`<section class="sheet"><h2>靠近分界线的偏好</h2><div class="copy">以下维度的两侧分差不到 20 个百分点。换个场景或调整几道回答，字母可能变化。</div>${near.map(d=>{const t=code.split('');t[d]=axes[d][1][1-dims[d].side];return `<div class="between"><span>${axes[d][0]} · ${dims[d].p}% / ${complement(dims[d])}%</span>${uncertain?'':`<button class="text" data-act="type" data-val="${t.join('')}">对照 ${t.join('')} ${icon('arrow',15)}</button>`}</div>`}).join('')}</section>`:''}
+ <section class="sheet" id="reading" ${currentType?'':'hidden'}>${currentType?reading(currentType,uncertain,soft):''}</section>
+ ${near.length?`<section class="sheet"><h2>哪些字母可能变化</h2><div class="copy">以下字母按本次得分较高的一侧显示。分数接近或不同题组有分歧时，可以结合日常经历理解两侧的差异。</div>${near.map(d=>{const t=code.split('');t[d]=axes[d][1][1-dims[d].side];return `<div class="between"><span>${axes[d][0]} · ${axes[d][1][0]} ${dims[d].p}% / ${axes[d][1][1]} ${complement(dims[d])}%</span>${uncertain?'':`<button class="text" data-act="type" data-val="${t.join('')}">对照 ${t.join('')} ${icon('arrow',15)}</button>`}</div>`}).join('')}</section>`:''}
  <section class="sheet week"><h2>给自己的一周观察</h2><div class="copy">${top?'从「'+facets[top.i][0]+'」开始。这次你比较倾向于'+facets[top.i][1+top.side]+'。接下来三天，记录一次这种做法帮上忙的经历，再找一次它不太奏效的经历。':'接下来三天，记录两个真实选择，写下当时的场合、感受和行动。试着比较独处和与人相处、熟悉和陌生环境下，哪些做法更自然。'}</div>${low&&low!==top?`<p>后半周关注「${facets[low.i][0]}」。${facets[low.i][5]} 周末回看时，问问自己哪种方式更自然，哪种更符合当时的需要。</p>`:''}</section>
- ${axes.map((a,d)=>`<section class="sheet chapter"><div class="row axishead">${badge(d)}<div><h2>${a[0]} · ${a[1][0]} / ${a[1][1]}</h2><small>${a[4]}</small></div></div>${parts.slice(d*5,d*5+5).map((o,i)=>facetCard(d*5+i,o,dims[d].letter==='X')).join('')}</section>`).join('')}
+ ${axes.map((a,d)=>`<section class="sheet chapter"><div class="row axishead">${badge(d)}<div><h2>${a[0]} · ${a[1][0]} / ${a[1][1]}</h2><small>${a[4]}</small></div></div>${parts.slice(d*5,d*5+5).map((o,i)=>facetCard(d*5+i,o,dims[d].letter==='X'||!!dims[d].caution)).join('')}</section>`).join('')}
  `}
  <div class="small">心屿 · 原创非官方自测 · ${state.n} 题。结果仅供自我探索。</div>
  ${pattern.flag?'':credit}<div class="tools end"><button class="ghost" data-act="top">回到顶部</button><button class="primary" data-act="restart">重新测试</button></div></div>`);
@@ -1700,7 +1733,7 @@ function download(){
  const copy=app.cloneNode(true),code=copy.querySelector('h1').textContent;
  const snapshots=copy.querySelector('.snapshots');
  if(snapshots){
-  snapshots.parentElement.querySelector('.copy').textContent='以下组合仅用于对照，尚未确定唯一类型。';
+  snapshots.parentElement.querySelector('.copy').textContent='以下类型在本次答卷中并列，可对照阅读。';
   snapshots.classList.add('visible');
   snapshots.querySelectorAll('[data-portrait]').forEach(row=>{
    const t=row.dataset.portrait;
@@ -1715,7 +1748,7 @@ function download(){
  copy.querySelectorAll('details').forEach(el=>el.open=false);
  const doc='<!doctype html><html lang="zh-CN"><head>'+document.head.innerHTML+'</head><body><div class="wrap" style="padding-top:25px">'+copy.innerHTML+'<footer>心屿 · 非官方人格自测</footer></div></body></html>';
  const url=URL.createObjectURL(new Blob([doc],{type:'text/html;charset=utf-8'}));
- const a=document.createElement('a');a.href=url;a.download='心屿-'+code+'-'+state.n+'题-个人报告.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)
+ const a=document.createElement('a');a.href=url;a.download='心屿-'+code.replace(/ *\/ */g,'-')+'-'+state.n+'题-个人报告.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 const actions={
  download,
