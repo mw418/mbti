@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
-<meta name="application-version" content="12.0">
+<meta name="application-version" content="13.0">
 <meta name="description" content="心屿免费 16 型人格自测。可选 60、124 或 184 道题，查看五个维度、23 个分项和个人报告。无需登录，答卷不上传。">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23175c58'/%3E%3Ccircle cx='25' cy='13' r='5' fill='%23ffb168'/%3E%3Cpath d='M5 25Q10 23 16 12L24 23 32 19 36 24Q22 21 18 26Q10 29 5 25' fill='%23fff9e9'/%3E%3C/svg%3E">
@@ -1473,7 +1473,7 @@ function popup(title,content){
 }
 function info(){
  popup('测试说明',`<h3>怎么选更贴近自己？</h3><p>回想近半年多数时候的自然反应。若工作要求和私人偏好不同，按有选择余地时的做法回答。选中后自动前进，数字键 1–5 也可作答，方向键可翻题。</p>
- <h3>怎么看结果？</h3><p>前四组偏好各取得分较高的一侧，组合成四个字母。第五维「身份特征」用另外 ${outlookSize(state.n)} 道题计分，得出 A（自信）或 T（敏感）。例如 ENFJ-T 中，末尾的 T 表示敏感，和第三位的 T（思考）含义不同。百分比越接近 50%，两种方式在你的回答里就越接近。当两边接近、答案较少或不同题组的方向不同时，每个需要补充的维度会多问 3 个日常情境。每个情境相当于往所选方向迈一档。主测同分、明确选择不足 3 道或扩展题呈明显重复规律时，采用情境多数方向。图表保留主测百分比。若多组回答仍难以相互印证，会先给出分项报告。</p>
+ <h3>怎么看结果？</h3><p>前四组偏好各取得分较高的一侧，组合成四个字母。第五维「身份特征」用另外 ${outlookSize(state.n)} 道题计分，得出 A（自信）或 T（敏感）。例如 ENFJ-T 中，末尾的 T 表示敏感，和第三位的 T（思考）含义不同。百分比越接近 50%，两种方式在你的回答里就越接近。当两边接近、答案较少或不同题组的方向不同时，每个需要补充的维度会多问 3 个日常情境。每个情境相当于往所选方向迈一档。主测同分、明确选择不足 3 道或扩展题呈明显重复规律时，采用情境多数方向。图表保留主测百分比。如果五组方向和同一分项内的回答都缺少一致的倾向，会先显示分数。你仍可查看完整画像，无需重新答题。</p>
  <h3>免费和隐私</h3><p>无需注册，答卷和结果不会上传。浏览器允许时，未完成的进度只在当前标签页暂存，答完即清除暂存。报告仅在本页显示，刷新前请按需自行保存。本站由 GitHub Pages 托管，GitHub 会为安全目的记录访问 IP。</p>
  <h3>适用范围</h3><p>前四维借鉴 MBTI 四组偏好，第五维 A / T 为自编扩展。题目、算法和解读均为独立编写。未经信效度检验，与官方 MBTI® 测评无隶属关系。仅供自我观察，不用于诊断、招聘或替人下结论。</p><button class="primary" data-act="close">知道了</button>`)
 }
@@ -1785,6 +1785,42 @@ function score(){
 }
 // A response of 1 or 3 is one step from neutral. Compare evidence on
 // that common scale, retaining integer arithmetic at the decision boundary.
+// These heuristics choose the first report view only. They do not
+// change questionnaire scores, add questions or estimate accuracy.
+function measureConsistency(result,answers,extra){
+ let within=0,variance=0,support=0;
+ result.shortForm=answers.length===48;
+ result.dims.forEach((o,d)=>{
+  const main=d<4,vals=main?answers:extra;
+  const ids=main?o.ids:vals.map((_,i)=>i);
+  const center=ids.reduce((s,i)=>s+vals[i],0)/ids.length;
+  // Preserve contrast for a respondent who only uses one side of the
+  // response scale. Leave true midpoints out of ordinary directional votes.
+  const offset=!o.sparse&&(ids.every(i=>vals[i]<=2)||ids.every(i=>vals[i]>=2));
+  const groups=new Map();
+  let total=0,count=0;
+  for(const i of ids){
+   const key=main?qs[i].f:outlookItems[i][0],sign=main?qs[i].sign:outlookItems[i][1];
+   const x=((offset?center:2)-vals[i])*sign;
+   if(!x)continue;
+   total+=Math.sign(x);count++;
+   const g=groups.get(key)||[0,0,0];
+   g[0]+=x;g[1]+=x*x;g[2]+=x**4;groups.set(key,g)
+  }
+  o.balance=o.repeat||o.few?0:total;
+  o.votes=o.repeat||o.few?0:count;
+  if(o.repeat||o.few)return;
+  // Sum pairwise products of direction-keyed answers within each facet.
+  // A group needs at least two effective observations to contribute.
+  let sum=0,scale=0;
+  for(const [s,q,f] of groups.values()){
+   sum+=s*s-q;scale+=2*Math.max(0,q*q-f)
+  }
+  if(sum>0)support++;
+  within+=sum;variance+=scale
+ });
+ result.facetSupport=support>=2&&variance>0&&within>=2.25*Math.sqrt(variance)
+}
 function planFollowups(result,answers,extra){
  const {dims,pattern}=result,identity=outlookScore(extra);
  dims.push(identity);
@@ -1817,18 +1853,16 @@ function planFollowups(result,answers,extra){
  const weak=!result.aggregate&&checks.filter(c=>c.reliable).length<=1;
  result.probe=!pattern.flag&&weak&&(mixed>=3||split>=3);
  if(result.probe)dims.forEach(o=>o.ask=true);
+ measureConsistency(result,answers,extra);
  result.follow=pattern.flag?[]:mapList(dims,(o,i)=>o.ask?[i]:[]);
  return result
 }
 function integrate(result,e){
- let agree=0,available=0,unanimous=0;
+ const scenes=[0,0,0,0,0];
  if(e)for(let i=0;i<e.key.length;i++){
   const d=+e.key[i],o=result.dims[d],votes=e.values.slice(3*i,3*i+3);
   const right=votes.filter(v=>v===1).length,net=3-2*right;
-  if(Math.abs(net)===3)unanimous++;
-  if(!o.tie&&!o.few&&!o.repeat){
-   available+=3;agree+=o.mainSide?right:3-right
-  }
+  scenes[d]=net;
   // In a thin or patterned response use the three scenarios alone.
   // Otherwise add one ordinary endorsement per scenario. At zero the
   // scenario majority breaks the tie. Main percentages stay untouched.
@@ -1841,7 +1875,13 @@ function integrate(result,e){
   o.changed=!o.tie&&o.side!==o.mainSide;
   o.sceneOnly=!!(o.tie||o.few||o.repeat)
  }
- result.limited=!!(result.probe&&unanimous<2&&(available<6||agree*2<=available));
+ // Include each scenario once. Cap a single dimension so that one
+ // strong preference alone cannot release a full five-letter portrait.
+ const evidence=result.dims.reduce((sum,o,d)=>{
+  const n=o.votes+(scenes[d]?3:0);
+  return sum+(n?Math.min(6,(o.balance+scenes[d])**2/n):0)
+ },0);
+ result.limited=!result.facetSupport&&evidence<(result.shortForm?10:11);
  return result
 }
 const complement=o=>Math.round((100-o.p)*10)/10;
@@ -2011,7 +2051,8 @@ function rawOverview(dims){
 function limitedReport(dims,parts){
  page('report',`<div class="report"><section class="sheet">
  <div class="eyebrow">心屿 · 五维报告</div><h1>不同场景里的你</h1>
- <p class="copy">这次有几组回答很接近，换到具体情境时，你也常选择另一种做法。先看看五组分数，再结合平时的经历理解自己的偏好。</p>
+ <p class="copy">这次的选择随情境有所变化。你可以先看各组偏好，也可以直接查看与本次回答最接近的完整画像。</p>
+ <div class="tools"><button class="primary" data-act="closest">查看最接近的画像 ${icon('arrow')}</button></div>
  ${rawOverview(dims)}
  ${dims.map((o,d)=>overview(o,d,parts)).join('')}
  <div class="tools"><button class="primary" data-act="closest">查看最接近的画像 ${icon('arrow')}</button><button class="ghost" data-act="restart">重新测试</button></div>
