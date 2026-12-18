@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
-<meta name="application-version" content="13.0">
+<meta name="application-version" content="14.0">
 <meta name="description" content="心屿免费 16 型人格自测。可选 60、124 或 184 道题，查看五个维度、23 个分项和个人报告。无需登录，答卷不上传。">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23175c58'/%3E%3Ccircle cx='25' cy='13' r='5' fill='%23ffb168'/%3E%3Cpath d='M5 25Q10 23 16 12L24 23 32 19 36 24Q22 21 18 26Q10 29 5 25' fill='%23fff9e9'/%3E%3C/svg%3E">
@@ -1280,7 +1280,7 @@ function outlookReading(o,code){
  <p class="copy">前四位 ${code} 描述你的日常偏好。第五位是身份特征。A（自信果断型）通常更相信自己的判断，T（情绪易波动型）对反馈和压力更敏感，也更容易留意可以改进的地方。${code[2]==='T'?'第三位的 T 代表思考，描述你做决定的方式。':''}</p>
  <p class="copy">${lead}${line}</p>
  <div class="example"><h3>放到日常生活里</h3><p>${example}</p></div>
- <small>以下三个方面各有 ${outlookSize(state.n)/3} 道题，共同决定第五位。A / T 是本测试自编的扩展维度，不参与前四位计分。</small>
+ <small>以下三个方面各有 ${outlookSize(state.n)/3} 道题，共同构成第五维主测得分。A / T 是本测试自编的扩展维度，不参与前四位计分。</small>
  ${o.parts.map((p,i)=>facetCard(i,p,outlookFacets)).join('')}</section>`
 }
 function badge(i){const a=axes[i];return `<svg viewBox="0 0 64 64" fill="none" stroke="${a[8]}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" aria-hidden="true"><circle cx="32" cy="32" r="31" stroke="none" fill="${a[7]}"/>${a[9]}</svg>`}
@@ -1473,7 +1473,7 @@ function popup(title,content){
 }
 function info(){
  popup('测试说明',`<h3>怎么选更贴近自己？</h3><p>回想近半年多数时候的自然反应。若工作要求和私人偏好不同，按有选择余地时的做法回答。选中后自动前进，数字键 1–5 也可作答，方向键可翻题。</p>
- <h3>怎么看结果？</h3><p>前四组偏好各取得分较高的一侧，组合成四个字母。第五维「身份特征」用另外 ${outlookSize(state.n)} 道题计分，得出 A（自信）或 T（敏感）。例如 ENFJ-T 中，末尾的 T 表示敏感，和第三位的 T（思考）含义不同。百分比越接近 50%，两种方式在你的回答里就越接近。当两边接近、答案较少或不同题组的方向不同时，每个需要补充的维度会多问 3 个日常情境。每个情境相当于往所选方向迈一档。主测同分、明确选择不足 3 道或扩展题呈明显重复规律时，采用情境多数方向。图表保留主测百分比。如果五组方向和同一分项内的回答都缺少一致的倾向，会先显示分数。你仍可查看完整画像，无需重新答题。</p>
+ <h3>怎么看结果？</h3><p>前四组偏好各给出一个字母。通常取得分较高的一侧，接近时会结合补充情境。第五维「身份特征」用另外 ${outlookSize(state.n)} 道题计分，得出 A（自信）或 T（敏感）。例如 ENFJ-T 中，末尾的 T 表示敏感，和第三位的 T（思考）含义不同。百分比越接近 50%，两种方式在你的回答里就越接近。当两边接近、答案较少或不同题组的方向不同时，每组先问 3 个情境。如果后续选择仍可能改变方向，就在题数上限内每次再问 2 个。前四组有 1 组需要补充时最多问 7 个，有 2 组时每组最多问 5 个，有 3 到 4 组时每组问 3 个。A / T 如需补充，单独问 3 个。总共最多 15 个。每个情境向所选方向计一档。合计打平时保留主测方向。主测同分、整组同选、明确选择不足 3 道或扩展题呈明显重复规律时，采用情境多数方向。图表保留主测百分比。如果五组方向和同一分项内的回答都缺少一致的倾向，会先显示分数。你仍可查看完整画像，无需重新答题。</p>
  <h3>免费和隐私</h3><p>无需注册，答卷和结果不会上传。浏览器允许时，未完成的进度只在当前标签页暂存，答完即清除暂存。报告仅在本页显示，刷新前请按需自行保存。本站由 GitHub Pages 托管，GitHub 会为安全目的记录访问 IP。</p>
  <h3>适用范围</h3><p>前四维借鉴 MBTI 四组偏好，第五维 A / T 为自编扩展。题目、算法和解读均为独立编写。未经信效度检验，与官方 MBTI® 测评无隶属关系。仅供自我观察，不用于诊断、招聘或替人下结论。</p><button class="primary" data-act="close">知道了</button>`)
 }
@@ -1540,9 +1540,11 @@ function advance(skip=false){
 }
 function answer(i){
  if(busy||view!=='quiz'||!checkRecord())return;busy=true;
- if(responses()[state.pos]!==i)delete state.extra;
+ if(responses()[state.pos]!==i&&state.extra&&state.extra.version!==14)delete state.extra;
  if(state.pos<state.n)state.answers[state.pos]=i;
  else state.outlook[state.pos-state.n]=i;
+ // Persist any pending follow-ups before the transition animation.
+ if(full())prepareScenes(planFollowups(score(),state.answers,state.outlook));
  save();
  app.querySelectorAll('.answer').forEach((b,j)=>{b.classList.toggle('selected',j===i);b.setAttribute('aria-pressed',String(j===i))});
  timer=setTimeout(()=>{busy=false;advance()},200)
@@ -1851,31 +1853,84 @@ function planFollowups(result,answers,extra){
  const mixed=dims.filter(o=>o.mixed).length;
  const split=checks.filter(c=>c.split).length;
  const weak=!result.aggregate&&checks.filter(c=>c.reliable).length<=1;
- result.probe=!pattern.flag&&weak&&(mixed>=3||split>=3);
- if(result.probe)dims.forEach(o=>o.ask=true);
+ const oldProbe=!pattern.flag&&weak&&(mixed>=3||split>=3);
+ result.previousFollow=pattern.flag?[]:mapList(dims,(o,i)=>oldProbe||o.ask?[i]:[]);
+ const core=dims.slice(0,4);
+ result.probe=!pattern.flag&&!result.aggregate&&core.filter(o=>o.separated).length<=1&&
+  (core.filter(o=>o.mixed).length>=3||core.filter(o=>o.split).length>=3);
+ if(result.probe)core.forEach(o=>o.ask=true);
  measureConsistency(result,answers,extra);
  result.follow=pattern.flag?[]:mapList(dims,(o,i)=>o.ask?[i]:[]);
  return result
 }
+// Each group starts with three items. Extra rounds are paired so a tied
+// primary scale always has an odd number of decisions. Max 15 overall.
+// Reserve three slots for A/T. Its answers never change the number of
+// items available to the four primary scales, or vice versa.
+function groupLimit(ids,d){
+ if(d===4)return 3;
+ const n=ids.length-Number(ids.includes(4));
+ return n===1?7:n===2?5:3
+}
+function direction(o,net,legacy=false){
+ const base=o.few||o.repeat?0:o.steps;
+ // At exact cancellation keep a nonzero primary lead.
+ return Number((base+net*o.stepSize||(legacy?net:base)||net)<0)
+}
+function schedule(result,e){
+ const ids=result.follow,cap=groupLimit(ids,0);
+ const saved=new Map();
+ // When editing an earlier round, keep the answer attached to its own
+ // question even if a different group temporarily needs an extra pair.
+ if(Array.isArray(e.reserve))for(const pair of e.reserve){
+  if(Array.isArray(pair)&&Number.isInteger(pair[0])&&pair[0]%10>=3&&pair[0]%10<groupLimit(ids,Math.floor(pair[0]/10))&&
+     ids.includes(Math.floor(pair[0]/10))&&(pair[1]===0||pair[1]===1))saved.set(pair[0],pair[1])
+ }
+ if(e.slots)e.slots.forEach((id,i)=>saved.set(id,e.values[i]));
+ else ids.forEach((d,i)=>{for(let j=0;j<3;j++)saved.set(10*d+j,e.values[3*i+j])});
+ const slots=[],values=[];
+ function add(d,j){
+  const id=10*d+j,v=saved.get(id);
+  slots.push(id);values.push(v===0||v===1?v:null)
+ }
+ for(const d of ids)for(let j=0;j<3;j++)add(d,j);
+ for(let j=3;j<cap&&!values.includes(null);j+=2){
+  for(const d of ids){
+   if(d===4||!slots.includes(10*d+j-1))continue;
+   const o=result.dims[d],left=cap-j;
+   let net=0;
+   for(let k=0;k<j;k++)net+=1-2*saved.get(10*d+k);
+   // Even a unanimous remainder cannot change a settled decision.
+   if(direction(o,net-left)===direction(o,net+left))continue;
+   add(d,j);add(d,j+1)
+  }
+ }
+ e.slots=slots;e.values=values;
+ delete e.reserve;
+ if(values.includes(null)){
+  const other=[...saved].filter(([id,v])=>v!=null&&ids.includes(Math.floor(id/10))&&id%10<groupLimit(ids,Math.floor(id/10))&&!slots.includes(id));
+  if(other.length)e.reserve=other
+ }
+}
 function integrate(result,e){
  const scenes=[0,0,0,0,0];
  if(e)for(let i=0;i<e.key.length;i++){
-  const d=+e.key[i],o=result.dims[d],votes=e.values.slice(3*i,3*i+3);
-  const right=votes.filter(v=>v===1).length,net=3-2*right;
-  scenes[d]=net;
-  // In a thin or patterned response use the three scenarios alone.
-  // Otherwise add one ordinary endorsement per scenario. At zero the
-  // scenario majority breaks the tie. Main percentages stay untouched.
-  const steps=o.few||o.repeat?0:o.steps;
-  const combined=steps+net*o.stepSize;
-  o.side=Number((combined||net)<0);
+  const d=+e.key[i],o=result.dims[d];
+  const votes=e.values.filter((v,j)=>Math.floor(e.slots[j]/10)===d);
+  const right=votes.filter(v=>v===1).length,net=votes.length-2*right;
+  // Compare the same three fixed items for every group. Optional
+  // stopping on later rounds would bias the consistency screen.
+  scenes[d]=votes.slice(0,3).reduce((s,v)=>s+1-2*v,0);
+  o.sceneTotal=votes.length;
+  o.side=direction(o,net,e.version===12);
+  o.cancelled=e.version!==12&&!(o.few||o.repeat)&&o.steps+net*o.stepSize===0;
   o.letter=axes[d][1][o.side];
-  o.sceneCount=o.side?right:3-right;
-  o.sceneSide=Number(right>=2);
+  o.sceneCount=o.side?right:votes.length-right;
+  o.sceneSide=Number(net<0);
   o.changed=!o.tie&&o.side!==o.mainSide;
   o.sceneOnly=!!(o.tie||o.few||o.repeat)
  }
- // Include each scenario once. Cap a single dimension so that one
+ // Use only fixed-round scenes here. Cap a single dimension so that one
  // strong preference alone cannot release a full five-letter portrait.
  const evidence=result.dims.reduce((sum,o,d)=>{
   const n=o.votes+(scenes[d]?3:0);
@@ -1892,8 +1947,9 @@ function scale(o,a,b,thin=false){
 function dimensionText(d,o,parts){
  const a=axes[d];
  if(o.sceneCount!==undefined){
-  const lead=o.tie?'主测两边各占一半。':o.repeat?'这组选择有较多重复。':o.few?'这组主测可区分的回答较少。':'主测偏向「'+a[2+o.mainSide]+'」。';
-  return lead+'3 个补充情境里，有 '+Math.max(o.sceneCount,3-o.sceneCount)+' 个偏向「'+a[2+o.sceneSide]+'」。'+(o.sceneOnly?'这次按情境选择确定 '+o.letter+'。':o.changed?'合并后略偏向 '+o.letter+'。':o.sceneCount<2?'合并后仍偏向 '+o.letter+'。':'')
+  const lead=o.few?'这组主测中能区分方向的回答较少。':o.repeat?'这组选择有较多重复。':o.tie?'主测两边得分相同。':'主测偏向「'+a[2+o.mainSide]+'」。';
+  const note=o.sceneOnly?'这次按情境选择确定 '+o.letter+'。':o.cancelled?'合计持平，沿用主测方向 '+o.letter+'。':o.changed?'合并后略偏向 '+o.letter+'。':o.sceneSide!==o.side?'合并后仍偏向 '+o.letter+'。':'';
+  return lead+o.sceneTotal+' 个补充情境里，有 '+Math.max(o.sceneCount,o.sceneTotal-o.sceneCount)+' 个偏向「'+a[2+o.sceneSide]+'」。'+note
  }
  if(o.sparse)return '你在这组题里常选中间项，其余回答略偏向「'+a[2+o.side]+'」。';
  if(d===4)return '这一组结合了自我信任、看待反馈和压力过后的反应。下方有 '+o.letter+' 的具体解读。';
@@ -1982,33 +2038,83 @@ const scenes=[
   ['一次重要的发言中有个小停顿，结束后你更常处在哪种状态？','心情很快恢复，注意力转到别处','还会想起那个瞬间，需要一点时间放松']
  ]
 ];
+// The first three questions per dimension are the same as in v13.
+const moreScenes=[
+ [
+  ['第一次参加线下交流会，刚进场时你更常怎么做？','先跟几位感兴趣的人打个招呼','先找个位置坐下来，等交流自然开始'],
+  ['周末可以和一群老朋友见面，你会期待哪种安排？','大家围在一起，聊聊各自的新鲜事','和其中一两位找个角落，慢慢聊近况'],
+  ['路上遇到一件有趣的事，你当下更常怎么做？','马上发给朋友，听听他们的反应','自己先回味一会儿，之后再找机会说'],
+  ['忙完一件需要一直集中注意力的事，你更期待哪种休息方式？','加入同事们的闲聊，换个心情','离开人群走几分钟，让自己松口气']
+ ],
+ [
+  ['拿到一份调查结果，你最想先看什么？','每项具体数字和受访者的原话','不同回答背后可能共同指向的趋势'],
+  ['遇到一个跟以前相似的问题，哪条线索更能吸引你？','上一次是怎么解决的，哪些条件还一样','其他领域有没有思路能借过来试一试'],
+  ['听说附近要建一个公共空间，你最先想到什么？','选址、设施和日常使用是否方便','它可能给这个街区带来什么变化'],
+  ['想让朋友理解一种陌生的体验，你更自然的说法是？','把当时看到、听到和做过的事说一遍','找个对方熟悉的事物作比喻']
+ ],
+ [
+  ['一位伙伴想破例调整已经排好的顺序，你会先想什么？','怎样的理由可以作为每个人都适用的例外','这次的情况对当事人和其他人各有什么意义'],
+  ['朋友跟你讲起一次不愉快的合作，你更可能先问哪句话？','你们是从哪一步开始谈不拢的？','这件事里，最让你不好受的是什么？'],
+  ['讨论中两方各执一词，你更想先弄清哪件事？','哪些判断有依据，哪些还需要核对','双方各自在意的事情里，有哪些是共同的'],
+  ['两个公益项目都值得支持，只能选一个时你更看重什么？','比较它们能带来的实际改变','想想哪件事和自己珍视的价值联系更深']
+ ],
+ [
+  ['下个月有个难得的空闲周末。你更想怎么安排？','早点选好一项活动，把时间定下来','先留着这段空闲，到时再看最想做什么'],
+  ['你准备花一个月做本相册。哪种节奏更适合你？','把整理、挑选和排版分到不同的几天','有兴致时就做一大段，下一次再接着做'],
+  ['几个人合办一个小活动，你更喜欢哪种起步方式？','先把大家分别负责的事约定清楚','先一起试几种做法，让分工慢慢形成'],
+  ['整理新住处时，哪种收纳方式让你更自在？','先给常用物品定好位置，再一样样摆进去','先放在顺手的地方，住一阵再决定怎么收纳']
+ ]
+];
+moreScenes.forEach((items,d)=>scenes[d].push(...items));
 function pendingScenes(s){
  return !!(s.extra&&Array.isArray(s.extra.values)&&s.extra.values.includes(null))
 }
-function prepareScenes(ids){
- if(!ids.length){delete state.extra;return}
- const e=state.extra,n=ids.length*3;
- if(!e||e.version!==12||e.key!==ids.join('')||!Array.isArray(e.values)||e.values.length!==n||
-    !e.values.every(v=>v===null||v===0||v===1)||!Array.isArray(e.flip)||
-    e.flip.length!==ids.length||!e.flip.every(v=>v===0||v===1)){
-  state.extra={version:12,key:ids.join(''),values:Array(n).fill(null),flip:ids.map(()=>Number(Math.random()<.5))};
+let activePlan=null;
+function prepareScenes(result){
+ const e=state.extra;
+ // Retain the letter decisions of a finished v13 report when its slots are valid.
+ const binary=v=>v===0||v===1;
+ const valid=e&&typeof e.key==='string'&&/^0?1?2?3?4?$/.test(e.key)&&e.key.length>0&&
+  Array.isArray(e.flip)&&e.flip.length===e.key.length&&e.flip.every(binary)&&
+  Array.isArray(e.values)&&e.values.length>=3*e.key.length&&e.values.length<=15&&
+  e.values.every(v=>v===null||binary(v));
+ const legacy=valid&&e.version===12&&e.key===result.previousFollow.join('')&&e.values.length===3*e.key.length;
+ if(legacy&&!e.values.includes(null)){
+  e.slots=result.previousFollow.flatMap(d=>[10*d,10*d+1,10*d+2]);
+  activePlan=null;return
  }
+ const ids=result.follow;
+ if(!ids.length){delete state.extra;activePlan=null;return}
+ const oldIds=valid?Array.from(e.key,Number):[];
+ const modern=valid&&e.version===14&&Array.isArray(e.slots)&&e.slots.length===e.values.length&&
+  e.slots.every(v=>Number.isInteger(v)&&oldIds.includes(Math.floor(v/10))&&v%10<groupLimit(oldIds,Math.floor(v/10)))&&
+  new Set(e.slots).size===e.slots.length;
+ if(legacy)e.slots=oldIds.flatMap(d=>[10*d,10*d+1,10*d+2]);
+ if(!modern||e.key!==ids.join('')){
+  const keep=legacy||modern;
+  const flip=ids.map(d=>keep&&oldIds.includes(d)?e.flip[oldIds.indexOf(d)]:Number(Math.random()<.5));
+  state.extra={key:ids.join(''),flip,values:keep?e.values:[],slots:keep?e.slots:[]}
+ }
+ state.extra.version=14;
+ activePlan=result;
+ schedule(result,state.extra)
 }
 let scenePos=0;
 function showScene(pos){
  const e=state.extra;
  if(!e||pos<0||pos>=e.values.length||!checkRecord())return;
  scenePos=pos;
- const group=Math.floor(pos/3),q=scenes[+e.key[group]][pos%3],first=(e.flip[group]+pos%3)%2;
- const count=e.values.length;
+ const id=e.slots[pos],d=Math.floor(id/10),j=id%10;
+ const q=scenes[d][j],first=(e.flip[e.key.indexOf(String(d))]+j)%2;
+ const ids=activePlan.follow,count=ids.reduce((sum,i)=>sum+groupLimit(ids,i),0);
  page('scene',`<section class="quiz scene">
- <div class="between"><button class="text" data-act="home">${icon('back',16)} 返回首页</button><small>补充情境 · ${pos+1} / ${count}</small></div>
+ <div class="between"><button class="text" data-act="home">${icon('back',16)} 返回首页</button><small>情境 ${pos+1} · 最多 ${count} 题</small></div>
  <div class="progress"><div style="width:${100*pos/count}%"></div></div>
  <div class="sheet"><div class="label">哪种做法更像平时的你？</div>
  <h2 aria-live="polite" tabindex="-1">${q[0]}</h2>
  ${[first,1-first].map((side,i)=>`<button class="answer ${e.values[pos]===side?'selected':''}" data-act="pickScene" data-val="${side}" aria-pressed="${e.values[pos]===side}"><i class="dot"></i><span>${q[side+1]}</span><kbd>${i+1}</kbd></button>`).join('')}
  <div class="between move"><button class="text" data-act="backScene">${icon('back',16)} ${pos?'上一题':'返回主测'}</button><small>${total()} 道题已答完</small></div></div>
- <p class="small">选更接近平时做法的一项。每组 3 个情境，选完后自动生成报告。</p></section>`);
+ <p class="small">每组先选 3 个情境。${count>3*ids.length?'如果方向仍可能改变，每轮再问 2 个。':'选完后自动生成报告。'}</p></section>`);
  app.querySelector('h2').focus({preventScroll:true})
 }
 function backScene(){
@@ -2016,10 +2122,11 @@ function backScene(){
  if(scenePos)showScene(scenePos-1);else quiz(state.pos)
 }
 function pickScene(side){
- if(view!=='scene'||busy||!checkRecord())return;
+ if(view!=='scene'||busy||!activePlan||!checkRecord())return;
  busy=true;
  const e=state.extra;
  e.values[scenePos]=side;
+ schedule(activePlan,e);
  save();
  app.querySelectorAll('.answer').forEach(b=>{
   const on=+b.dataset.val===side;
@@ -2027,7 +2134,7 @@ function pickScene(side){
  });
  timer=setTimeout(()=>{
   busy=false;
-  if(scenePos+1<e.values.length)showScene(scenePos+1);else report()
+  if(e.values.includes(null))showScene(Math.min(scenePos+1,e.values.indexOf(null)));else report()
  },200)
 }
 function radar(dims){
@@ -2059,7 +2166,7 @@ function limitedReport(dims,parts){
  <small>画像按本次回答组合，适合用来对照。刷新后结果会清空。</small></section></div>`)
 }
 function personal(dims,parts){
- const pool=dims.map((o,d)=>({...o,d})).filter(o=>!o.tie&&!o.sparse&&!o.repeat&&!o.changed&&o.edge>=5&&(o.sceneCount===undefined||o.sceneCount>=2)).sort((a,b)=>b.edge-a.edge);
+ const pool=dims.map((o,d)=>({...o,d})).filter(o=>!o.tie&&!o.sparse&&!o.repeat&&!o.changed&&o.edge>=5&&(o.sceneCount===undefined||o.sceneCount*2>o.sceneTotal)).sort((a,b)=>b.edge-a.edge);
  const pairs=[
   [0,2,'沟通与决定',['你倾向在交流中理清问题，也会追问判断依据。开会时可以先邀请不同意见，再比较方案。','你可能一边听大家的意见，一边留意谁还没被听见。做决定前，记得也说出自己的需要。','先理清证据再开口，能让你更从容。讨论前发一段书面思路，也能让伙伴跟上你的节奏。','你可能要先整理自己的感受，才容易说清一件事为什么重要。需要更多时间时，约好稍后再谈。']],
   [1,3,'从想法到行动',['你习惯从手上的事实出发，把事情拆成明确步骤。开始前可以留出一次检查前提的机会。','看得见的反馈比完整计划更能帮你推进。可以先试用一小部分，再顺着结果调整。','你容易先看见远处的目标，再倒推路径。把第一步做成一个能看见的成果，有助于检验方向。','你喜欢让一个想法带出更多可能。给探索留出时间，也给自己约一个挑选方案的日子。']],
@@ -2142,7 +2249,7 @@ function report(reveal=false){
  const result=planFollowups(score(),state.answers,state.outlook);
  const {dims,parts,pattern,signal}=result,outlook=dims[4];
  if(!pattern.flag){
-  prepareScenes(result.follow);
+  prepareScenes(result);
   if(pendingScenes(state)){
    save();
    return showScene(state.extra.values.indexOf(null))
@@ -2158,7 +2265,7 @@ function report(reveal=false){
  ${pattern.flag?`<section class="cover pending">${art()}<div class="label">${total()} 题 · 个人报告</div><h1>暂不定型</h1><h2>检测到重复作答规律</h2><div class="small">建议按平时的自然反应重新作答</div></section>`:character(code,outlook.letter)}
  <div class="small ephemeral" style="margin-bottom:12px">报告仅在本页显示，刷新后将清空。${pattern.flag?'':'如需留存，请截图或保存报告。'}</div><div class="tools">${pattern.flag?'':'<button class="primary" data-act="poster">分享海报</button><button class="ghost" data-act="print">'+icon('print')+' 打印 / 存为 PDF</button><button class="ghost" data-act="download">下载离线报告</button>'}<button class="ghost" data-act="home">返回首页</button></div>
  ${pattern.flag?`<section class="sheet"><h2>暂时无法判断偏好</h2><p class="copy">这次的选择有明显的重复规律。你可以稍后换个题序再试一次，按真实感受选择即可。</p></section>`:`
- <section class="sheet"><h2>你的五个维度</h2><small>${result.limited?'这份画像适合对照阅读，你在不同情境下的做法有所不同。':signal?'':'前四组的偏好随情境可能有所变化。'}${state.extra?'字母结合补充情境判断。':''}最后一组 A / T 来自独立的 ${outlookSize(state.n)} 道扩展题。</small>
+ <section class="sheet"><h2>你的五个维度</h2><small>${result.limited?'这份画像适合对照阅读，你在不同情境下的做法有所不同。':signal?'':'前四组的偏好随情境可能有所变化。'}${state.extra?'字母结合补充情境判断。':''}A / T 的主测分数来自单独的 ${outlookSize(state.n)} 道扩展题。</small>
  ${rawOverview(dims)}
  ${dims.map((o,d)=>overview(o,d,parts)).join('')}
  </section>
